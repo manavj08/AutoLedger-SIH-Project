@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore - FinTrack</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Custom Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Reusing the same custom styles for consistency */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+        }
+        .sidebar-icon {
+            transition: all 0.2s ease-in-out;
+        }
+        .sidebar-icon:hover {
+            transform: scale(1.1);
+        }
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px A20px rgba(0, 0, 0, 0.08);
+        }
+        .filter-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .article-card-image {
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body class="flex min-h-screen">
+
+    <!-- Sidebar Navigation (Consistent with Dashboard) -->
+    <aside class="w-20 lg:w-64 bg-white shadow-lg flex flex-col items-center lg:items-start p-4 transition-all duration-300">
+        <!-- Logo -->
+        <div class="flex items-center justify-center lg:justify-start w-full mb-10">
+            <div class="bg-indigo-600 text-white p-3 rounded-full">
+                <i class="fa-solid fa-layer-group fa-lg"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-800 ml-4 hidden lg:block">FinTrack</h1>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="flex flex-col space-y-4 w-full">
+            <a href="./employee.html" class="flex items-center justify-center lg:justify-start p-3 rounded-lg text-gray-500 hover:bg-gray-100 sidebar-icon">
+                <i class="fa-solid fa-chart-pie fa-lg w-8 text-center"></i>
+                <span class="ml-4 hidden lg:block">Dashboard</span>
+            </a>
+            <a href="./expenses.html" class="flex items-center justify-center lg:justify-start p-3 rounded-lg text-gray-500 hover:bg-gray-100 sidebar-icon">
+                <i class="fa-solid fa-wallet fa-lg w-8 text-center"></i>
+                <span class="ml-4 hidden lg:block">Expenses</span>
+            </a>
+            <a href="./savings.html" class="flex items-center justify-center lg:justify-start p-3 rounded-lg text-gray-500 hover:bg-gray-100 sidebar-icon">
+                <i class="fa-solid fa-bullseye fa-lg w-8 text-center"></i>
+                <span class="ml-4 hidden lg:block">Savings Goals</span>
+            </a>
+            <a href="./news .html" class="flex items-center justify-center lg:justify-start p-3 rounded-lg bg-indigo-100 text-indigo-600 font-semibold sidebar-icon">
+                <i class="fa-solid fa-newspaper fa-lg w-8 text-center"></i>
+                <span class="ml-4 hidden lg:block">News & Tips</span>
+            </a>
+        </nav>
+
+        <!-- User Profile & Logout -->
+        <div class="mt-auto flex flex-col w-full space-y-4">
+            <a href="./setting.html" class="flex items-center justify-center lg:justify-start p-3 rounded-lg text-gray-500 hover:bg-gray-100 sidebar-icon">
+                <i class="fa-solid fa-cog fa-lg w-8 text-center"></i>
+                <span class="ml-4 hidden lg:block">Settings</span>
+            </a>
+             <div class="border-t pt-4">
+                 <a href="./view profile.html" class="flex items-center justify-center lg:justify-start p-3 rounded-lg text-gray-500 hover:bg-gray-100 sidebar-icon">
+                    <img src="https://placehold.co/40x40/E2E8F0/4A5568?text=AV" alt="User Avatar" class="w-10 h-10 rounded-full">
+                    <div class="ml-4 hidden lg:block">
+                        <p class="font-semibold text-sm">Aarav Sharma</p>
+                        <p class="text-xs text-gray-400">View Profile</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto">
+        
+        <!-- Header -->
+        <header class="mb-8">
+            <h2 class="text-3xl font-bold text-gray-800">Explore Finance & Growth</h2>
+            <p class="text-gray-500 mt-1">Your daily digest of financial news, tips, and investment strategies.</p>
+        </header>
+
+        <!-- Filters and Search -->
+        <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+            <!-- Filter Buttons -->
+            <div id="filter-container" class="flex flex-wrap gap-2">
+                <button class="filter-btn active bg-indigo-600 text-white font-semibold py-2 px-4 rounded-full">All Topics</button>
+                <button class="filter-btn bg-white text-gray-700 font-semibold py-2 px-4 rounded-full hover:bg-indigo-100">Investing</button>
+                <button class="filter-btn bg-white text-gray-700 font-semibold py-2 px-4 rounded-full hover:bg-indigo-100">Saving Hacks</button>
+                <button class="filter-btn bg-white text-gray-700 font-semibold py-2 px-4 rounded-full hover:bg-indigo-100">Market News</button>
+                <button class="filter-btn bg-white text-gray-700 font-semibold py-2 px-4 rounded-full hover:bg-indigo-100">Tax</button>
+            </div>
+            <!-- Search Bar -->
+            <div class="relative w-full md:w-auto">
+                <i class="fa-solid fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                <input type="text" placeholder="Search articles..." class="w-full md:w-64 bg-white pl-10 pr-4 py-2 rounded-full border focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+        </div>
+
+        <!-- Featured Article -->
+        <section class="mb-10">
+            <h3 class="text-xl font-bold text-gray-800 mb-4">Featured Read</h3>
+            <div class="card md:flex overflow-hidden">
+                <img src="https://placehold.co/600x400/312e81/ffffff?text=Investing+101" alt="Featured Article Image" class="w-full md:w-1/3 article-card-image">
+                <div class="p-6 flex flex-col justify-center">
+                    <span class="text-sm font-semibold text-indigo-600 uppercase">INVESTING</span>
+                    <h4 class="text-2xl font-bold text-gray-800 my-2">The Power of Compounding: A Guide for Young Professionals</h4>
+                    <p class="text-gray-600 mb-4">Discover how starting to invest early can dramatically multiply your wealth over time. This guide breaks down the core concepts of compounding and provides actionable steps to get started.</p>
+                    <a href="#" class="font-semibold text-indigo-600 hover:underline">Read Full Article &rarr;</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Articles Grid -->
+        <section>
+            <h3 class="text-xl font-bold text-gray-800 mb-4">Latest Articles</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Article Card 1 -->
+                <div class="card overflow-hidden">
+                    <img src="https://placehold.co/400x225/166534/ffffff?text=Savings" alt="Article Image" class="w-full article-card-image">
+                    <div class="p-6">
+                        <span class="text-sm font-semibold text-green-600 uppercase">SAVING HACKS</span>
+                        <h4 class="text-lg font-bold text-gray-800 my-2">5 Simple Steps to Build a Robust Emergency Fund</h4>
+                        <p class="text-gray-600 text-sm mb-4">Unexpected expenses can be stressful. Learn how to create a financial safety net that protects you from life's surprises.</p>
+                         <div class="text-xs text-gray-500">By Priya Singh • Sep 12, 2025</div>
+                    </div>
+                </div>
+                <!-- Article Card 2 -->
+                <div class="card overflow-hidden">
+                    <img src="https://placehold.co/400x225/be123c/ffffff?text=Market+News" alt="Article Image" class="w-full article-card-image">
+                    <div class="p-6">
+                        <span class="text-sm font-semibold text-rose-600 uppercase">MARKET NEWS</span>
+                        <h4 class="text-lg font-bold text-gray-800 my-2">Tech Stocks Rally as Inflation Fears Subside</h4>
+                        <p class="text-gray-600 text-sm mb-4">An overview of this week's market performance, focusing on the technology sector's recovery and what it means for investors.</p>
+                         <div class="text-xs text-gray-500">By Rahul Verma • Sep 14, 2025</div>
+                    </div>
+                </div>
+                <!-- Article Card 3 -->
+                <div class="card overflow-hidden">
+                    <img src="https://placehold.co/400x225/b45309/ffffff?text=Tax+Planning" alt="Article Image" class="w-full article-card-image">
+                    <div class="p-6">
+                        <span class="text-sm font-semibold text-amber-700 uppercase">TAX</span>
+                        <h4 class="text-lg font-bold text-gray-800 my-2">Are You Making the Most of Section 80C?</h4>
+                        <p class="text-gray-600 text-sm mb-4">A deep dive into the most popular tax-saving instrument in India and how to maximize your deductions before the deadline.</p>
+                         <div class="text-xs text-gray-500">By Anjali Mehta • Sep 10, 2025</div>
+                    </div>
+                </div>
+                <!-- Article Card 4 -->
+                 <div class="card overflow-hidden">
+                    <img src="https://placehold.co/400x225/0369a1/ffffff?text=Mutual+Funds" alt="Article Image" class="w-full article-card-image">
+                    <div class="p-6">
+                        <span class="text-sm font-semibold text-cyan-600 uppercase">INVESTING</span>
+                        <h4 class="text-lg font-bold text-gray-800 my-2">SIPs vs. Lumpsum: What's the Right Strategy?</h4>
+                        <p class="text-gray-600 text-sm mb-4">We compare the two primary methods of investing in mutual funds to help you decide which approach fits your financial goals.</p>
+                         <div class="text-xs text-gray-500">By Vikram Desai • Sep 09, 2025</div>
+                    </div>
+                </div>
+                <!-- Add more cards as needed -->
+
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Simple script to handle the active state of filter buttons
+        const filterContainer = document.getElementById('filter-container');
+        const filterButtons = filterContainer.querySelectorAll('.filter-btn');
+
+        filterContainer.addEventListener('click', (event) => {
+            const clickedButton = event.target.closest('.filter-btn');
+            if (!clickedButton) return;
+
+            // Remove active class from all buttons
+            filterButtons.forEach(button => {
+                button.classList.remove('active', 'bg-indigo-600', 'text-white');
+                button.classList.add('bg-white', 'text-gray-700');
+            });
+
+            // Add active class to the clicked button
+            clickedButton.classList.add('active', 'bg-indigo-600', 'text-white');
+            clickedButton.classList.remove('bg-white', 'text-gray-700');
+            
+            // In a real application, you would now trigger the content filtering logic
+            console.log('Filtering by:', clickedButton.textContent);
+        });
+    </script>
+</body>
+</html>

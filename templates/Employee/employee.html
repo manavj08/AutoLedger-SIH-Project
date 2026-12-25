@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Dashboard - {{ app_name }}</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js for graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Custom styles to enhance the look and feel */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5; /* A light grey background for a professional feel */
+        }
+        .sidebar-icon {
+            transition: all 0.2s ease-in-out;
+        }
+        .sidebar-icon:hover {
+            transform: scale(1.1);
+        }
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+        .progress-bar-bg {
+            background-color: #e9ecef;
+        }
+        .progress-bar-fill {
+            background-color: #4f46e5; /* A nice indigo */
+        }
+        /* Custom scrollbar for a cleaner look */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 6px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
+        }
+    </style>
+</head>
+<body class="flex min-h-screen">
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-20 lg:w-64 bg-white shadow-lg flex flex-col items-center lg:items-start p-4 transition-all duration-300">
+        <!-- Logo -->
+        <div class="flex items-center justify-center lg:justify-start w-full mb-10">
+            <div class="bg-indigo-600 text-white p-3 rounded-full">
+                <i class="fa-solid fa-layer-group fa-lg"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-800 ml-4 hidden lg:block">{{ app_name }}</h1>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="flex flex-col space-y-4 w-full">
+            <a href="/dashboard" class="flex items-center justify-center lg:justify-start p-3 rounded-lg {% if active_page == 'dashboard' %}bg-indigo-100 text-indigo-600 font-semibold{% else %}text-gray-500 hover:bg-gray-100{% endif %} sidebar-icon">
+                <i class="fa-solid fa-chart-pie fa-lg w-8 text-center"></i>
+                <span class="ml-4 hidden lg:block">Dashboard</span>
+            </a>
+            <a href="/expenses" class="flex items-center justify-center lg:justify-start p-3 rounded-lg {% if active_page == 'expenses' %}bg-indigo-100 text-indigo-600 font-semibold{% else %}text-gray-500 hover:bg-gray-100{% endif %} sidebar-icon">
+                <i class="fa-solid fa-wallet fa-lg w-8 text-center"></i>
+                <span class="ml-4 hidden lg:block">Expenses</span>
+            </a>
+            <a href="/savings" class="flex items-center justify-center lg:justify-start p-3 rounded-lg {% if active_page == 'savings' %}bg-indigo-100 text-indigo-600 font-semibold{% else %}text-gray-500 hover:bg-gray-100{% endif %} sidebar-icon">
+                <i class="fa-solid fa-bullseye fa-lg w-8 text-center"></i>
+                <span class="ml-4 hidden lg:block">Savings Goals</span>
+            </a>
+            <a href="#" class="flex items-center justify-center lg:justify-start p-3 rounded-lg {% if active_page == 'news' %}bg-indigo-100 text-indigo-600 font-semibold{% else %}text-gray-500 hover:bg-gray-100{% endif %} sidebar-icon">
+                <i class="fa-solid fa-newspaper fa-lg w-8 text-center"></i>
+                <span class="ml-4 hidden lg:block">News & Tips</span>
+            </a>
+        </nav>
+
+        <!-- User Profile & Logout -->
+        <div class="mt-auto flex flex-col w-full space-y-4">
+            <a href="#" class="flex items-center justify-center lg:justify-start p-3 rounded-lg {% if active_page == 'settings' %}bg-indigo-100 text-indigo-600 font-semibold{% else %}text-gray-500 hover:bg-gray-100{% endif %} sidebar-icon">
+                <i class="fa-solid fa-cog fa-lg w-8 text-center"></i>
+                <span class="ml-4 hidden lg:block">Settings</span>
+            </a>
+            <div class="border-t pt-4">
+                <a href="#" class="flex items-center justify-center lg:justify-start p-3 rounded-lg text-gray-500 hover:bg-gray-100 sidebar-icon mb-2">
+                    <img src="{{ user.avatar_url|default('https://placehold.co/40x40/E2E8F0/4A5568?text=' + (user.full_name[0] if user.full_name else 'U')) }}" alt="User Avatar" class="w-10 h-10 rounded-full">
+                    <div class="ml-4 hidden lg:block">
+                        <p class="font-semibold text-sm">{{ user.full_name or user.username }}</p>
+                        <p class="text-xs text-gray-400">View Profile</p>
+                    </div>
+                </a>
+                <a href="/logout" class="flex items-center justify-center lg:justify-start p-3 rounded-lg text-gray-500 hover:bg-red-100 hover:text-red-600 sidebar-icon transition-colors">
+                    <i class="fa-solid fa-sign-out-alt fa-lg w-8 text-center"></i>
+                    <span class="ml-4 hidden lg:block">Logout</span>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto">
+        
+        <!-- Header -->
+        <header class="mb-8">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800">Welcome back, {{ user.first_name }}!</h2>
+                    <p class="text-gray-500 mt-1">Here's your financial overview for this month.</p>
+                </div>
+                <div class="mt-4 sm:mt-0 card p-3 text-center">
+                    <p class="text-sm text-gray-500">Total Savings</p>
+                    <p class="text-2xl font-bold text-green-600">{{ total_savings }}</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Financial Health Vitals -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <!-- Monthly Income Card -->
+            <div class="card p-5 flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="bg-green-100 text-green-600 p-4 rounded-full">
+                        <i class="fa-solid fa-arrow-down fa-lg"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm text-gray-500">Monthly Income</p>
+                        <p id="income-display" class="text-2xl font-semibold text-gray-800">{{ monthly_income }}</p>
+                        <input id="income-input" type="number" class="text-2xl font-semibold text-gray-800 bg-transparent border border-gray-300 rounded px-2 py-1 hidden" placeholder="Enter amount">
+                    </div>
+                </div>
+                <div class="flex space-x-2">
+                    <button id="edit-income-btn" class="text-gray-400 hover:text-blue-600 p-2 rounded-full hover:bg-blue-50 transition-colors" title="Edit monthly income">
+                        <i class="fa-solid fa-edit fa-sm"></i>
+                    </button>
+                    <button id="save-income-btn" class="hidden text-green-600 hover:text-green-700 p-2 rounded-full hover:bg-green-50 transition-colors" title="Save changes">
+                        <i class="fa-solid fa-check fa-sm"></i>
+                    </button>
+                    <button id="cancel-income-btn" class="hidden text-red-600 hover:text-red-700 p-2 rounded-full hover:bg-red-50 transition-colors" title="Cancel">
+                        <i class="fa-solid fa-times fa-sm"></i>
+                    </button>
+                </div>
+            </div>
+            <!-- Bills Paid vs. Due Card -->
+            <div class="card p-5 flex items-center">
+                <div class="bg-red-100 text-red-600 p-4 rounded-full">
+                    <i class="fa-solid fa-file-invoice-dollar fa-lg"></i>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm text-gray-500">Bills Paid vs. Due</p>
+                    <p class="text-2xl font-semibold text-gray-800">{{ bills_paid }} of {{ total_bills }} Paid</p>
+                </div>
+            </div>
+            <!-- Discretionary Spending Card -->
+            <div class="card p-5 flex items-center">
+                 <div class="bg-blue-100 text-blue-600 p-4 rounded-full">
+                    <i class="fa-solid fa-cart-shopping fa-lg"></i>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm text-gray-500">Discretionary Spending</p>
+                    <p class="text-2xl font-semibold text-gray-800">{{ discretionary_spending }}</p>
+                </div>
+            </div>
+            <!-- Savings Rate Card -->
+            <div class="card p-5 flex items-center">
+                <div class="bg-yellow-100 text-yellow-600 p-4 rounded-full">
+                    <i class="fa-solid fa-piggy-bank fa-lg"></i>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm text-gray-500">Savings Rate</p>
+                    <p class="text-2xl font-semibold text-gray-800">{{ savings_rate }}</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Content Grid -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column: Monthly Budget Breakdown -->
+            <div class="lg:col-span-2 card p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">Monthly Budget Breakdown</h3>
+                <!-- Chart -->
+                <div class="mb-6 h-64">
+                    <canvas id="budgetChart"></canvas>
+                </div>
+                <!-- Budget Categories -->
+                <div class="space-y-5">
+                    <!-- Rent -->
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-base font-medium text-gray-700">🏠 Rent & Utilities</span>
+                            <span class="text-sm font-medium text-gray-500">{{ rent_spent }} / {{ rent_budget }}</span>
+                        </div>
+                        <div class="w-full progress-bar-bg rounded-full h-2.5">
+                            <div class="progress-bar-fill h-2.5 rounded-full" style="width: {{ (rent_spent / rent_budget) * 100 }}%"></div>
+                        </div>
+                    </div>
+                    <!-- Groceries -->
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-base font-medium text-gray-700">🛒 Groceries</span>
+                            <span class="text-sm font-medium text-gray-500">{{ groceries_spent }} / {{ groceries_budget }}</span>
+                        </div>
+                        <div class="w-full progress-bar-bg rounded-full h-2.5">
+                            <div class="progress-bar-fill h-2.5 rounded-full" style="width: {{ (groceries_spent / groceries_budget) * 100 }}%"></div>
+                        </div>
+                    </div>
+                    <!-- Transport -->
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-base font-medium text-gray-700">🚗 Transport</span>
+                            <span class="text-sm font-medium text-gray-500">{{ transport_spent }} / {{ transport_budget }}</span>
+                        </div>
+                        <div class="w-full progress-bar-bg rounded-full h-2.5">
+                            <div class="progress-bar-fill h-2.5 rounded-full" style="width: {{ (transport_spent / transport_budget) * 100 }}%"></div>
+                        </div>
+                    </div>
+                    <!-- Entertainment -->
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-base font-medium text-gray-700">🎉 Entertainment</span>
+                            <span class="text-sm font-medium text-gray-500">{{ entertainment_spent }} / {{ entertainment_budget }}</span>
+                        </div>
+                        <div class="w-full progress-bar-bg rounded-full h-2.5">
+                            <div class="progress-bar-fill h-2.5 rounded-full" style="width: {{ (entertainment_spent / entertainment_budget) * 100 }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Goals & Tips -->
+            <div class="space-y-8">
+                <!-- Long-Term Goals -->
+                <div class="card p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Your Long-Term Goals</h3>
+                    <div class="space-y-4">
+                    <!-- Goal 1: Europe Trip -->
+                        <div class="flex items-center">
+                            <div class="bg-indigo-100 text-indigo-600 p-3 rounded-lg mr-4">
+                               <i class="fa-solid fa-plane"></i>
+                            </div>
+                            <div>
+                                <p class="font-semibold">{{ goal1.name }}</p>
+                                <p class="text-sm text-gray-500">Saved: <span class="font-medium text-gray-700">{{ goal1.saved }}</span> / {{ goal1.target }}</p>
+                            </div>
+                        </div>
+                        <!-- Goal 2: Car Down Payment -->
+                        <div class="flex items-center">
+                            <div class="bg-indigo-100 text-indigo-600 p-3 rounded-lg mr-4">
+                               <i class="fa-solid fa-car"></i>
+                            </div>
+                            <div>
+                                <p class="font-semibold">{{ goal2.name }}</p>
+                                <p class="text-sm text-gray-500">Saved: <span class="font-medium text-gray-700">{{ goal2.saved }}</span> / {{ goal2.target }}</p>
+                            </div>
+                        </div>
+                        <a href="/savings" class="block w-full mt-4">
+                            <button class="w-full bg-indigo-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-indigo-700 transition duration-200">
+                                + Add New Goal
+                            </button>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Investment & Growth Tips -->
+                <div class="card p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Investment & Growth Tips</h3>
+                    <div class="space-y-3">
+                         <a href="#" class="block p-3 rounded-lg hover:bg-gray-50">
+                            <p class="font-semibold text-gray-700">Beginner's Guide to Mutual Funds</p>
+                            <p class="text-sm text-gray-500">Start your investment journey today.</p>
+                        </a>
+                         <a href="#" class="block p-3 rounded-lg hover:bg-gray-50">
+                            <p class="font-semibold text-gray-700">How to Build an Emergency Fund</p>
+                            <p class="text-sm text-gray-500">Secure your finances for unexpected events.</p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Chart.js configuration for the budget bar chart
+        const ctx = document.getElementById('budgetChart').getContext('2d');
+        const budgetChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Income', 'Expenses'],
+                datasets: [{
+                    label: 'Amount (₹)',
+                    data: [{{ monthly_income_value }}, {{ total_expenses_value }}], // Income vs Expenses
+                    backgroundColor: [
+                        'rgba(75, 192, 192, 0.6)',
+                        'rgba(255, 99, 132, 0.6)'
+                    ],
+                    borderColor: [
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(255, 99, 132, 1)'
+                    ],
+                    borderWidth: 1,
+                    borderRadius: 8,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value, index, values) {
+                                return '₹' + value / 1000 + 'k';
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                         callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed.y !== null) {
+                                    label += new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(context.parsed.y);
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Monthly Income Edit Functionality
+        let currentIncomeValue = {{ monthly_income_value }};
+        
+        document.getElementById('edit-income-btn').addEventListener('click', function() {
+            const display = document.getElementById('income-display');
+            const input = document.getElementById('income-input');
+            const editBtn = document.getElementById('edit-income-btn');
+            const saveBtn = document.getElementById('save-income-btn');
+            const cancelBtn = document.getElementById('cancel-income-btn');
+            
+            // Switch to edit mode
+            display.classList.add('hidden');
+            input.classList.remove('hidden');
+            editBtn.classList.add('hidden');
+            saveBtn.classList.remove('hidden');
+            cancelBtn.classList.remove('hidden');
+            
+            // Set input value to current income (remove ₹ and commas)
+            input.value = currentIncomeValue;
+            input.focus();
+            input.select();
+        });
+        
+        document.getElementById('cancel-income-btn').addEventListener('click', function() {
+            cancelIncomeEdit();
+        });
+        
+        document.getElementById('save-income-btn').addEventListener('click', function() {
+            saveIncomeChanges();
+        });
+        
+        // Allow Enter key to save, Escape to cancel
+        document.getElementById('income-input').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                saveIncomeChanges();
+            } else if (e.key === 'Escape') {
+                cancelIncomeEdit();
+            }
+        });
+        
+        function cancelIncomeEdit() {
+            const display = document.getElementById('income-display');
+            const input = document.getElementById('income-input');
+            const editBtn = document.getElementById('edit-income-btn');
+            const saveBtn = document.getElementById('save-income-btn');
+            const cancelBtn = document.getElementById('cancel-income-btn');
+            
+            // Switch back to display mode
+            display.classList.remove('hidden');
+            input.classList.add('hidden');
+            editBtn.classList.remove('hidden');
+            saveBtn.classList.add('hidden');
+            cancelBtn.classList.add('hidden');
+            
+            // Reset input value
+            input.value = currentIncomeValue;
+        }
+        
+        async function saveIncomeChanges() {
+            const input = document.getElementById('income-input');
+            const newAmount = parseFloat(input.value);
+            
+            if (!newAmount || newAmount <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/monthly-income', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        amount: newAmount,
+                        month: new Date().getMonth() + 1,
+                        year: new Date().getFullYear()
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Update display
+                    document.getElementById('income-display').textContent = result.formatted_income;
+                    currentIncomeValue = result.new_income;
+                    
+                    // Show success message
+                    showToast('Monthly income updated successfully!', 'success');
+                    
+                    // Cancel edit mode
+                    cancelIncomeEdit();
+                    
+                    // Optionally refresh the page after a short delay to update other calculations
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                } else {
+                    showToast(result.message || 'Failed to update income', 'error');
+                }
+            } catch (error) {
+                console.error('Error updating income:', error);
+                showToast('Network error. Please try again.', 'error');
+            }
+        }
+        
+        // Toast notification function (simple implementation)
+        function showToast(message, type = 'info') {
+            // Create toast element
+            const toast = document.createElement('div');
+            toast.className = `fixed top-4 right-4 z-50 px-6 py-3 rounded-lg shadow-lg text-white transform translate-x-full transition-transform duration-300 ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 
+                type === 'warning' ? 'bg-yellow-500' : 'bg-blue-500'
+            }`;
+            toast.textContent = message;
+            
+            document.body.appendChild(toast);
+            
+            // Show toast
+            setTimeout(() => {
+                toast.style.transform = 'translateX(0)';
+            }, 100);
+            
+            // Hide and remove toast after 3 seconds
+            setTimeout(() => {
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        document.body.removeChild(toast);
+                    }
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
